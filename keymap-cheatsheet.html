@@ -1,0 +1,399 @@
+<title>Corax Keymap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column; a switch-layout recipe up top, then a tabbed split-board diagram per layer, then combos + knobs. */
+:root {
+  --bg: #eef0f2;
+  --panel: #ffffff;
+  --fg: #1d2127;
+  --muted: #5d6672;
+  --line: #d3d8de;
+  --cap: #fbfbfc;
+  --cap-edge: #c4cad2;
+  --cap-dim: #e6e9ed;
+  --cap-dim-fg: #9aa2ad;
+  --accent: #2f6fd6;
+  --c-colemak: #2f6fd6;
+  --c-qwerty: #b0571b;
+  --c-wasd: #2d8a4e;
+  --c-sym: #8b44c4;
+  --c-nav: #0b8a8a;
+  --c-adj: #c43a52;
+  --danger: #c43a52;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-key: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181c; --panel: #1d2126; --fg: #e7eaee; --muted: #9ba4af; --line: #313840;
+    --cap: #2a3037; --cap-edge: #151a1f; --cap-dim: #20252b; --cap-dim-fg: #5f6873;
+    --accent: #7aa7ff; --c-colemak: #7aa7ff; --c-qwerty: #f0965a; --c-wasd: #5fcf88;
+    --c-sym: #c69bf0; --c-nav: #4fd1cf; --c-adj: #ff7d93; --danger: #ff7d93;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181c; --panel: #1d2126; --fg: #e7eaee; --muted: #9ba4af; --line: #313840;
+  --cap: #2a3037; --cap-edge: #151a1f; --cap-dim: #20252b; --cap-dim-fg: #5f6873;
+  --accent: #7aa7ff; --c-colemak: #7aa7ff; --c-qwerty: #f0965a; --c-wasd: #5fcf88;
+  --c-sym: #c69bf0; --c-nav: #4fd1cf; --c-adj: #ff7d93; --danger: #ff7d93;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 56px; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 65ch; margin-top: 6px; }
+.eyebrow { font-family: var(--font-key); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+kbd { font-family: var(--font-key); font-size: 0.82em; background: var(--cap); border: 1px solid var(--cap-edge); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+
+/* switcher */
+.switch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 16px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.step { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.step .n { font-family: var(--font-key); font-size: 12px; color: var(--c-adj); }
+.targets { display: grid; gap: 8px; }
+.target { display: flex; align-items: center; gap: 10px; }
+.target .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.note { font-size: 13.5px; color: var(--muted); max-width: 75ch; }
+
+/* tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: 600 14px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.tab .dot { width: 9px; height: 9px; border-radius: 50%; }
+.tab[aria-selected="true"] { border-color: var(--lc); box-shadow: inset 0 0 0 1px var(--lc); }
+.tab:focus-visible, .key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.layer { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 14px; }
+.layer-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; align-items: baseline; }
+.layer-head h2 { color: var(--lc); }
+.how { font-size: 14px; }
+.how b { font-weight: 600; }
+
+.board-scroll { overflow-x: auto; padding-bottom: 6px; }
+.board { --u: clamp(44px, calc((100vw - 90px) / 18), 56px); position: relative; width: calc(var(--u) * 18); height: calc(var(--u) * 5.75); margin: 0 auto; }
+.key { position: absolute; width: calc(var(--u) - 4px); height: calc(var(--u) - 4px); background: var(--cap); border: 1px solid var(--cap-edge); border-bottom-width: 3px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2px; font-family: var(--font-key); color: var(--fg); cursor: default; overflow: hidden; }
+.key .t { font-size: 12px; font-weight: 500; line-height: 1.1; }
+.key .t.long { font-size: 9.5px; }
+.key .h { font-size: 8.5px; line-height: 1.1; margin-top: 3px; color: var(--muted); font-family: var(--font-body); font-weight: 600; letter-spacing: 0.02em; }
+.key.changed { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 14%, var(--cap)); }
+.key.changed .t { color: var(--lc); }
+.key.trans { background: var(--cap-dim); border-style: dashed; border-bottom-width: 1px; }
+.key.trans .t, .key.trans .h { color: var(--cap-dim-fg); }
+.key.none { background: transparent; border: 1px dashed var(--line); }
+.key.layerkey .h { color: var(--lc2, var(--accent)); }
+.key.danger { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--cap)); }
+.key.danger .t { color: var(--danger); }
+.key.held { background: var(--lc); border-color: var(--lc); }
+.key.held .t, .key.held .h { color: var(--panel); }
+.key.knob { border-radius: 50%; }
+.key.hl { outline: 2px solid var(--c-adj); outline-offset: 2px; }
+
+.info { min-height: 44px; font-size: 14px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); }
+.info b { color: var(--fg); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--cap-edge); background: var(--cap); display: inline-block; }
+.sw.changed { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 14%, var(--cap)); }
+.sw.trans { background: var(--cap-dim); border-style: dashed; }
+.sw.none { background: transparent; border: 1px dashed var(--line); }
+.sw.held { background: var(--lc); border-color: var(--lc); }
+.sw.danger { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--cap)); }
+.notes { display: grid; gap: 6px; font-size: 14px; padding-left: 18px; margin: 0; }
+
+/* extras */
+.extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-key); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+footer { font-size: 12.5px; color: var(--muted); }
+code { font-family: var(--font-key); font-size: 0.85em; }
+@media (prefers-reduced-motion: no-preference) { .key { transition: background .15s, border-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Corax 56 · ZMK · bpayne7</div>
+    <h1>Corax Keymap</h1>
+    <p class="lede">Every layer on your split, drawn as it sits on the desk. Tap or hover a key for details. Layer keys are the two space-bar thumbs; layout switching goes through the Adjust layer.</p>
+  </header>
+
+  <section class="switch" aria-labelledby="sw-h">
+    <h2 id="sw-h">Switch between Colemak, QWERTY and WASD</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="n">STEP 1</span>
+        <h3>Tap both Alt thumbs together</h3>
+        <p>Press <kbd>Alt / Undo</kbd> (left thumb, 2nd from outside) and <kbd>RAlt</kbd> (right thumb, 3rd from inside) at the same moment, then let go. That's a <b>one-shot Adjust</b>: it applies to the next key only.</p>
+      </div>
+      <div class="step">
+        <span class="n">STEP 2</span>
+        <h3>Tap the layout's letter</h3>
+        <div class="targets">
+          <div class="target"><span class="dot" style="background:var(--c-qwerty)"></span><span><kbd>Q</kbd> → <b>QWERTY</b></span></div>
+          <div class="target"><span class="dot" style="background:var(--c-wasd)"></span><span><kbd>F</kbd> → <b>WASD gaming</b> <span class="note">(the key that's E in QWERTY)</span></span></div>
+          <div class="target"><span class="dot" style="background:var(--c-colemak)"></span><span><kbd>C</kbd> → <b>Colemak</b> <span class="note">(back to default)</span></span></div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="n">REMEMBER</span>
+        <h3>It's the physical spot that counts</h3>
+        <p class="note">Q is top row, pinky. F/E is top row, middle finger. C is bottom row, middle finger. Those spots stay the same no matter which layout you're in, even in WASD where that bottom-middle key types X.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Layers" style="display:grid;gap:12px">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="layer" id="layer"></div>
+  </section>
+
+  <section class="extras">
+    <div class="card">
+      <h2>Combos</h2>
+      <p class="note">Press both keys at the same time.</p>
+      <table>
+        <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>G</kbd> + <kbd>M</kbd></td><td><b>Caps Word</b>: types the next word in CAPS, turns off at space or punctuation. (Inner home-row keys on each half.)</td></tr>
+          <tr><td><kbd>Alt</kbd> + <kbd>RAlt</kbd></td><td><b>One-shot Adjust</b>: next key is a layout switch, Bluetooth slot, USB/BT toggle or reset.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Scroll wheels</h2>
+      <table>
+        <thead><tr><th>Wheel</th><th>Turn</th><th>Click</th></tr></thead>
+        <tbody>
+          <tr><td>Left</td><td>Volume down / up</td><td>Mute</td></tr>
+          <tr><td>Right</td><td>Page down / up</td><td>Play / pause</td></tr>
+          <tr><td>Right, holding Num/Nav</td><td>Previous / next track</td><td>Play / pause</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Dual-purpose thumbs</h2>
+      <table>
+        <thead><tr><th>Key</th><th>Tap</th><th>Hold</th></tr></thead>
+        <tbody>
+          <tr><td>Left, 2nd</td><td>Ctrl+Z (undo)</td><td>Alt</td></tr>
+          <tr><td>Left, 3rd</td><td>Space</td><td>Symbols layer</td></tr>
+          <tr><td>Left, inner</td><td>Ctrl+C (copy)</td><td>Win+V (clipboard history)</td></tr>
+          <tr><td>Right, 2nd</td><td>Space</td><td>Num/Nav layer</td></tr>
+          <tr><td>Shift keys</td><td><kbd>[</kbd> left, <kbd>]</kbd> right</td><td>Shift</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Hold for 250&nbsp;ms or press another key while holding to get the hold action.</p>
+    </div>
+  </section>
+
+  <footer>Drawn from <code>config/corax.keymap</code> in zmk-config-corax-bp-updated. That's the file the firmware build uses; the older copy in <code>boards/shields/corax/</code> is different and ignored.</footer>
+</div>
+
+<script>
+(function () {
+  // Physical positions (x, y in key units) for the 58 key indices, in keymap order.
+  var stag = [0.35, 0.35, 0.35, 0.05, 0, 0.1, 0.2, 0.6]; // column stagger: extra, outer, pinky, ring, middle, index, inner, knob
+  var LEFT = [], RIGHT = [];
+  var W = 18;
+  function L(col, row) { return { x: col, y: row + stag[col] }; }
+  function mirror(p) { return { x: W - p.x - 1, y: p.y }; }
+  var pos = new Array(58);
+  // row 0: 0-4 left cols 2..6, 5-9 right cols 6..2
+  for (var i = 0; i < 5; i++) { pos[i] = L(2 + i, 0); pos[5 + i] = mirror(L(6 - i, 0)); }
+  // row 1: 10-15 left cols 1..6, 16-21 right cols 6..1
+  for (i = 0; i < 6; i++) { pos[10 + i] = L(1 + i, 1); pos[16 + i] = mirror(L(6 - i, 1)); }
+  // row 2: 22 extra col0, 23-28 cols 1..6; 29-34 right cols 6..1, 35 col0
+  pos[22] = L(0, 2);
+  for (i = 0; i < 6; i++) { pos[23 + i] = L(1 + i, 2); pos[29 + i] = mirror(L(6 - i, 2)); }
+  pos[35] = mirror(L(0, 2));
+  // row 3: 36-41 cols 1..6, 42 knob, 43 knob, 44-49 right cols 6..1
+  for (i = 0; i < 6; i++) { pos[36 + i] = L(1 + i, 3); pos[44 + i] = mirror(L(6 - i, 3)); }
+  pos[42] = { x: 7.15, y: 3.1 }; pos[43] = mirror(pos[42]);
+  // thumbs: 50-53 left outer->inner, 54-57 right inner->outer
+  var tx = [3.4, 4.5, 5.6, 6.75], ty = [4.5, 4.55, 4.65, 4.75];
+  for (i = 0; i < 4; i++) { pos[50 + i] = { x: tx[i], y: ty[i] }; pos[57 - i] = mirror(pos[50 + i]); }
+
+  // Key helpers. tap label, hold label, description.
+  function k(t, h, d, cls) { return { t: t, h: h || "", d: d || "", cls: cls || "" }; }
+  var T = { trans: true }, N = { none: true };
+
+  var colemak = [
+    k("1"),k("2"),k("3"),k("4"),k("5"),k("6"),k("7"),k("8"),k("9"),k("0"),
+    k("Tab"),k("Q"),k("W"),k("F"),k("P"),k("B"),k("J"),k("L"),k("U"),k("Y"),k(";"),k("\\"),
+    k("Esc"),k("[","Shift","Tap: [  ·  Hold: Left Shift"),k("A"),k("R"),k("S"),k("T"),k("G"),k("M"),k("N"),k("E"),k("I"),k("O"),k("Bksp"),k("Enter"),
+    k("Ctrl"),k("Z"),k("X"),k("C"),k("D"),k("V"),k("Mute","wheel","Left scroll-wheel click: Mute. Turn: volume down/up.","knob"),k("Play","wheel","Right scroll-wheel click: Play/Pause. Turn: page down/up.","knob"),k("K"),k("H"),k(","),k("."),k("Del"),k("]","Shift","Tap: ]  ·  Hold: Right Shift"),
+    k("Win"),k("Undo","Alt","Tap: Ctrl+Z (undo)  ·  Hold: Alt. Also half of the Adjust combo."),k("Space","Symbols","Tap: Space  ·  Hold: Symbols layer","layerkey sym"),k("Copy","Win+V","Tap: Ctrl+C (copy)  ·  Hold: Win+V (clipboard history)"),
+    k("Bksp"),k("Space","Num/Nav","Tap: Space  ·  Hold: Num/Nav layer","layerkey nav"),k("RAlt","","Right Alt. Also half of the Adjust combo."),k("RWin")
+  ];
+
+  function overlay(map) { var a = []; for (var i = 0; i < 58; i++) a.push(map[i] === undefined ? T : map[i]); return a; }
+
+  var qwerty = overlay({
+    0:T,
+    11:k("Q"),12:k("W"),13:k("E"),14:k("R"),15:k("T"),16:k("Y"),17:k("U"),18:k("I"),19:k("O"),20:k("P"),
+    24:k("A"),25:k("S"),26:k("D"),27:k("F"),28:k("G"),29:k("H"),30:k("J"),31:k("K"),32:k("L"),33:k(";"),
+    37:k("Z"),38:k("X"),39:k("C"),40:k("V"),41:k("B"),44:k("N"),45:k("M"),46:k(","),47:k(".")
+  });
+
+  var wasd = overlay({
+    0:k("~"),1:k("1"),2:k("2"),3:k("3"),4:k("4"),
+    10:k("Esc"),11:k("5"),12:k("Q"),13:k("W"),14:k("E"),15:k("R"),
+    23:k("Tab"),24:k("Ctrl","","Plain Left Ctrl (no tap action)"),25:k("A"),26:k("S"),27:k("D"),28:k("F"),
+    36:k("M"),37:k("Shift","","Plain Left Shift (no [ on tap)"),38:k("Z"),39:k("X"),40:k("C"),41:k("V")
+  });
+
+  var sym = overlay({
+    0:k("F1"),1:k("F2"),2:k("F3"),3:k("F4"),4:k("F5"),5:k("F6"),6:k("F7"),7:k("F8"),8:k("F9"),9:k("F10"),
+    11:N,12:k("\\"),13:k("%"),14:k("$"),15:k("§","AltGr⇧S","Right Alt + Shift + S. Types § on US-International."),
+    16:k("|"),17:k("↑"),18:k("_"),19:k("/"),20:k("'"),21:k("F11"),
+    24:N,25:k("("),26:k(")"),27:k(":"),28:k("->","","Types the two characters ->"),
+    29:k("←"),30:k("↓"),31:k("→"),32:k("["),33:k("]"),34:k("Mute","","Keyboard mute key"),35:k("F12"),
+    37:N,38:k("`","","Backtick followed by a space, so it types immediately even with dead keys on"),39:k("@"),40:k("&"),41:k("C-A-F14","hotkey","Ctrl + Right Alt + F14. A free hotkey for an app shortcut."),
+    44:N,45:k("#"),46:k("!"),47:k("?"),48:k("Vol−"),49:k("Vol+"),
+    52:{held:true,t:"Space",h:"held"},55:k("Win"),56:k("Play","","Play / Pause")
+  });
+
+  var nav = overlay({
+    0:k("F1"),1:k("F2"),2:k("F3"),3:k("F4"),4:k("F5"),5:k("F6"),6:k("F7"),7:k("F8"),8:k("F9"),9:k("F10"),
+    11:k("-"),12:k("7"),13:k("8"),14:k("9"),15:k("*"),16:k("Ins"),17:k("↑"),18:k("End"),19:k("PrtSc"),20:N,21:k("F11"),
+    24:k("."),25:k("1"),26:k("2"),27:k("3"),28:k("="),29:k("←"),30:k("↓"),31:k("→"),32:k("Home"),33:k(";"),34:k("Mute"),35:k("F12"),
+    37:k("~","","Tilde followed by a space, so it types immediately even with dead keys on"),38:k("4"),39:k("5"),40:k("6"),41:k("+"),
+    43:k("Play","wheel","Right wheel now skips tracks: turn for previous/next.","knob"),
+    44:k("Pause","Break"),45:k("PgDn"),46:k("PgUp"),47:k("?"),48:k("Vol−"),49:k("Vol+"),
+    51:k("-","Alt","Tap: minus  ·  Hold: Alt"),52:k("0","Win","Tap: 0  ·  Hold: Win"),
+    55:{held:true,t:"Space",h:"held"},56:k("Play","","Play / Pause")
+  });
+
+  var adj = overlay({
+    0:N,1:N,2:N,3:N,4:k("Reset","","Restarts the left half (keeps pairings)","danger"),5:k("Reset","","Restarts the right half (keeps pairings)","danger"),6:N,7:N,8:N,9:N,
+    10:N,11:k("QWERTY","","Switch to QWERTY","go-qwerty"),12:N,13:k("WASD","","Switch to WASD gaming","go-wasd"),14:k("Pwr On","","External power on (e.g. for lighting / display rail)"),15:N,
+    16:N,17:N,18:N,19:N,20:N,21:N,
+    22:k("BT Clr","","Clears the pairing for the current Bluetooth slot. You'll need to re-pair that device.","danger"),23:N,24:N,
+    25:k("BT 0","","Bluetooth slot 0"),26:k("BT 1","","Bluetooth slot 1"),27:k("BT 2","","Bluetooth slot 2"),28:k("BT 3","","Bluetooth slot 3"),29:k("BT 4","","Bluetooth slot 4"),
+    30:N,31:N,32:k("USB/BT","","Toggle output between USB and Bluetooth"),33:N,34:N,35:N,
+    36:N,37:N,38:N,39:k("Colemak","","Switch back to Colemak","go-colemak"),40:N,41:N,44:N,45:N,46:N,47:N,48:N,49:N,
+    51:{held:true,t:"Alt",h:"combo"},56:{held:true,t:"RAlt",h:"combo"}
+  });
+
+  var layers = [
+    { id: "colemak", name: "Colemak", color: "--c-colemak", map: colemak,
+      how: "<b>Default layer.</b> From QWERTY or WASD: tap <kbd>Alt</kbd>+<kbd>RAlt</kbd>, then <kbd>C</kbd>.",
+      notes: ["Colemak-DH arrangement: D and H sit on the bottom row, G and M on the inner home keys.",
+              "The two outer-left keys are Esc (far column) and Shift/[ (home row). Left Ctrl is below Shift.",
+              "Right side: Backspace on the pinky home key, Enter on the far column, Shift/] in the bottom corner."] },
+    { id: "qwerty", name: "QWERTY", color: "--c-qwerty", map: qwerty,
+      how: "Tap <kbd>Alt</kbd>+<kbd>RAlt</kbd>, then <kbd>Q</kbd>. Stays on until you switch back.",
+      notes: ["Only the letters move. Numbers, thumbs, mods, Esc, Enter, Backspace and the Symbols/Nav layers are the same as Colemak.",
+              "The Caps Word combo is still the two inner home keys, which are G + H in QWERTY.",
+              "To go back: <kbd>Alt</kbd>+<kbd>RAlt</kbd>, then the bottom-row middle-finger key (C)."] },
+    { id: "wasd", name: "WASD", color: "--c-wasd", map: wasd,
+      how: "Tap <kbd>Alt</kbd>+<kbd>RAlt</kbd>, then <kbd>F</kbd> (top row, middle finger). Stays on until you switch back.",
+      notes: ["Only the left half changes. Everything shifts one column right so WASD sits under ring, middle and index with Ctrl on the pinky.",
+              "Shift and Ctrl are plain modifiers here, so there are no accidental [ presses.",
+              "The left Space thumb still switches to Symbols when held. Tap it for jumps.",
+              "To go back: <kbd>Alt</kbd>+<kbd>RAlt</kbd>, then the bottom-row middle-finger key, which types X in this layer."] },
+    { id: "sym", name: "Symbols", color: "--c-sym", map: sym,
+      how: "<b>Hold</b> the left <kbd>Space</kbd> thumb.",
+      notes: ["Brackets on the left: ( ) on ring/middle. For { } use Shift with the [ ] keys.",
+              "Arrows sit under the right hand in an inverted T (↑ above ↓).",
+              "-> is one key, on the left inner home key.",
+              "The = + * - keys live on Num/Nav."] },
+    { id: "nav", name: "Num/Nav", color: "--c-nav", map: nav,
+      how: "<b>Hold</b> the right <kbd>Space</kbd> thumb.",
+      notes: ["Numbers are a numpad on the left: 7 8 9 on top, 1 2 3 on home, 4 5 6 below, 0 on the left inner Space thumb, . on the pinky.",
+              "Math: - * on top, = on home, + below. The Alt thumb types - on tap here.",
+              "Right hand: arrows plus Home, End, PgUp, PgDn, Insert, PrtSc.",
+              "The right scroll wheel skips tracks while this layer is held."] },
+    { id: "adj", name: "Adjust", color: "--c-adj", map: adj,
+      how: "Tap <kbd>Alt</kbd>+<kbd>RAlt</kbd> together. It's one-shot: the next key you press is taken from here, then you're back.",
+      notes: ["Bluetooth slots 0–4 run across the home row from the ring finger (R) to the right inner key (M).",
+              "BT Clr is on the Esc key. It wipes the current slot's pairing, so be careful there.",
+              "Reset is on the 5 and 6 keys. It restarts that half; pairings are kept.",
+              "USB/BT toggles where keystrokes go when a cable is plugged in."] }
+  ];
+
+  var tabs = document.getElementById("tabs");
+  var box = document.getElementById("layer");
+  var current = 0;
+  try { var saved = localStorage.getItem("corax-tab"); if (saved !== null && layers[+saved]) current = +saved; } catch (e) {}
+  if (location.hash) { layers.forEach(function (l, i) { if ("#" + l.id === location.hash) current = i; }); }
+
+  layers.forEach(function (l, i) {
+    var b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.id = "tab-" + l.id;
+    b.style.setProperty("--lc", "var(" + l.color + ")");
+    b.innerHTML = '<span class="dot" style="background:var(' + l.color + ')"></span>' + l.name;
+    b.addEventListener("click", function () { show(i); });
+    tabs.appendChild(b);
+  });
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function describe(key, layer, idx) {
+    if (key.trans) { var b = colemak[idx]; return "<b>" + esc(b.t) + "</b> &nbsp;Falls through to Colemak" + (b.d ? ": " + esc(b.d) : "."); }
+    if (key.none) return "<b>Nothing</b> &nbsp;This key does nothing on " + layer.name + ".";
+    if (key.held) return "<b>" + esc(key.t) + "</b> &nbsp;" + (layer.id === "adj" ? "Tap these two together to reach Adjust." : "Hold this key to stay on " + layer.name + ".");
+    return "<b>" + esc(key.t) + (key.h && !key.d ? " / " + esc(key.h) : "") + "</b>" + (key.d ? " &nbsp;" + esc(key.d) : "");
+  }
+
+  function show(i) {
+    current = i;
+    try { localStorage.setItem("corax-tab", String(i)); } catch (e) {}
+    var l = layers[i];
+    Array.prototype.forEach.call(tabs.children, function (b, j) { b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    box.style.setProperty("--lc", "var(" + l.color + ")");
+    box.setAttribute("role", "tabpanel"); box.setAttribute("aria-labelledby", "tab-" + l.id);
+    var html = '<div class="layer-head"><h2>' + l.name + '</h2><p class="how">' + l.how + '</p></div>';
+    html += '<div class="board-scroll"><div class="board" id="board"></div></div>';
+    html += '<div class="info" id="info" aria-live="polite">Tap or hover a key to see what it does.</div>';
+    var leg = '<div class="legend">';
+    if (i !== 0) leg += '<span><i class="sw changed"></i>Defined on this layer</span><span><i class="sw trans"></i>Same as Colemak</span><span><i class="sw none"></i>Does nothing</span><span><i class="sw held"></i>' + (l.id === "adj" ? "Combo to get here" : "Key you are holding") + '</span>';
+    else leg += '<span><i class="sw"></i>Tap</span><span style="color:var(--fg)">small text = hold</span>';
+    if (l.id === "adj") leg += '<span><i class="sw danger"></i>Careful</span>';
+    leg += '</div>';
+    html += leg + '<ul class="notes">' + l.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>";
+    box.innerHTML = html;
+
+    var board = document.getElementById("board"), info = document.getElementById("info");
+    l.map.forEach(function (key, idx) {
+      var p = pos[idx], el = document.createElement("div");
+      var shown = key.trans ? colemak[idx] : key;
+      var cls = ["key"];
+      if (colemak[idx].cls.indexOf("knob") >= 0) cls.push("knob");
+      if (key.trans) cls.push("trans");
+      else if (key.none) cls.push("none");
+      else if (key.held) cls.push("held");
+      else if (i !== 0) cls.push("changed");
+      if (key.cls && key.cls.indexOf("danger") >= 0) cls.push("danger");
+      el.className = cls.join(" ");
+      if (key.cls && key.cls.indexOf("go-") >= 0) {
+        var tgt = { "go-qwerty": "--c-qwerty", "go-wasd": "--c-wasd", "go-colemak": "--c-colemak" }[key.cls];
+        el.style.setProperty("--lc", "var(" + tgt + ")");
+      }
+      el.style.left = "calc(var(--u) * " + p.x + " + 2px)";
+      el.style.top = "calc(var(--u) * " + p.y + " + 2px)";
+      el.tabIndex = 0;
+      if (!key.none) {
+        var t = shown.t;
+        el.innerHTML = '<span class="t' + (t.length > 4 ? " long" : "") + '">' + esc(t) + "</span>" + (shown.h ? '<span class="h">' + esc(shown.h) + "</span>" : "");
+      }
+      var d = describe(key, l, idx);
+      el.setAttribute("aria-label", el.textContent || "nothing");
+      function on() { info.innerHTML = d; }
+      el.addEventListener("mouseenter", on); el.addEventListener("focus", on); el.addEventListener("click", on);
+      board.appendChild(el);
+    });
+  }
+  show(current);
+})();
+</script>
